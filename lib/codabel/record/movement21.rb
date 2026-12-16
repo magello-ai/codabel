@@ -25,6 +25,17 @@ module Codabel
         data[:amount] || 0
       end
 
+      def detail_number
+        (data[:detail_number] || 0).to_i
+      end
+
+      # Detail number 0000 is the booking-level movement. Higher detail numbers
+      # (e.g. fee/sub-transaction lines) repeat informational amounts and must
+      # not affect balances or trailer debit/credit totals.
+      def booking_level?
+        detail_number.zero?
+      end
+
       def debit_amount
         data[:amount] <= 0 ? data[:amount] : 0
       end
@@ -35,3 +46,4 @@ module Codabel
     end
   end
 end
+

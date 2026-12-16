@@ -1,3 +1,9 @@
+## 1.0.3
+
+* Trailer debit/credit and new-balance validation only sum booking-level
+  record 21 lines (detail number 0000). Detail lines such as fee
+  sub-transactions no longer double-count amounts.
+
 ## 1.0.2
 
 * Raise a ValidationError on Movement23 if the counterparty

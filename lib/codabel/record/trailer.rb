@@ -66,8 +66,9 @@ module Codabel
       end
 
       def movements21(file)
-        file.find_records(Movement21)
+        file.find_records(Movement21).select(&:booking_level?)
       end
     end
   end
 end
+

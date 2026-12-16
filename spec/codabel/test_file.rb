@@ -193,4 +193,40 @@ CODA
       file.to_coda
     end).to raise_error(Codabel::ValidationError)
   end
+
+  it 'ignores non-booking detail lines for trailer and new-balance totals' do
+    today = Date.parse('2021-11-18')
+    file = Codabel::File.new
+    file << Codabel::Record.header(creation_date: today)
+    file << Codabel::Record.old_balance(balance_date: today, balance: 100_000)
+    file << Codabel::Record.movement(
+      sequence_number: 1,
+      amount: 64_166,
+      entry_date: today,
+      value_date: today,
+      globalisation_code: 1,
+      communication: 'Booking'
+    )
+    file << Codabel::Record.movement21(
+      sequence_number: 1,
+      detail_number: 1,
+      amount: 64_166,
+      entry_date: today,
+      value_date: today,
+      globalisation_code: 1,
+      communication: 'REF:                      COM:   -6,84 BRT:    648,50'
+    )
+    file << Codabel::Record.new_balance(
+      balance_date: today,
+      balance: 100_000 + 64_166
+    )
+    file << Codabel::Record.trailer
+
+    got = file.to_coda
+    trailer = got.lines.last.delete("\n")
+
+    expect(trailer[22, 15].to_i).to eq(0)
+    expect(trailer[37, 15].to_i).to eq(641_660)
+  end
 end
+

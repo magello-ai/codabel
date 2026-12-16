@@ -57,4 +57,15 @@ CODA
       expect(got).to eql(expected)
     end
   end
+
+  describe '#booking_level?' do
+    it 'is true for detail number 0' do
+      expect(described_class.for(detail_number: 0)).to be_booking_level
+    end
+
+    it 'is false for detail number greater than 0' do
+      expect(described_class.for(detail_number: 1)).not_to be_booking_level
+    end
+  end
 end
+

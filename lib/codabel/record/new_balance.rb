@@ -19,9 +19,16 @@ module Codabel
       def validate!(file)
         return unless (old_balance = file.find_record(OldBalance))
 
-        expected = old_balance.balance + file.find_records(Movement21).map(&:amount).sum
+        expected = old_balance.balance + booking_level_movement_amounts(file)
         check!(expected == balance, "Invalid new balance: expected #{expected}, got #{balance}")
+      end
+
+      private
+
+      def booking_level_movement_amounts(file)
+        file.find_records(Movement21).select(&:booking_level?).sum(&:amount)
       end
     end
   end
 end
+
